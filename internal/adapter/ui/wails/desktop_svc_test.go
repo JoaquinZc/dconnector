@@ -29,7 +29,7 @@ func (f *fakeConn) SetKeepRunning(v bool) error    { f.keep = v; return f.err }
 func (f *fakeConn) TrustTLS(fp string) error       { f.trusted = fp; return f.err }
 
 func TestConnectionInfoJSONShape(t *testing.T) {
-	s := NewDesktopService(&fakeConn{info: connection.Info{Mode: "local", BaseURL: "http://127.0.0.1:1", Token: "t", User: "local", TLSFingerprint: "", ServerVersion: "0.3.0"}})
+	s := NewDesktopService(&fakeConn{info: connection.Info{Mode: "local", BaseURL: "http://127.0.0.1:1", Token: "t", User: "local", TLSFingerprint: "", ServerVersion: "0.3.0"}}, nil)
 	got, err := s.ConnectionInfo()
 	if err != nil {
 		t.Fatal(err)
@@ -49,7 +49,7 @@ func TestConnectionInfoJSONShape(t *testing.T) {
 
 func TestDesktopServiceDelegates(t *testing.T) {
 	f := &fakeConn{}
-	s := NewDesktopService(f)
+	s := NewDesktopService(f, nil)
 	if err := s.SaveRemote("https://x", "admin", "clave"); err != nil || f.saved != [3]string{"https://x", "admin", "clave"} {
 		t.Fatalf("SaveRemote: %v %v", err, f.saved)
 	}

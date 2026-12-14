@@ -30,11 +30,23 @@ type connectionAPI interface {
 	TrustTLS(fingerprint string) error
 }
 
+// linkInbox: los enlaces dconnector:// pendientes (*deeplink.Inbox).
+type linkInbox interface{ Take() string }
+
 // DesktopService: el enlace de la interfaz con la app de escritorio (conexión al servidor local o remoto).
-type DesktopService struct{ c connectionAPI }
+type DesktopService struct {
+	c     connectionAPI
+	links linkInbox
+}
 
 // NewDesktopService crea el servicio.
-func NewDesktopService(c connectionAPI) *DesktopService { return &DesktopService{c: c} }
+func NewDesktopService(c connectionAPI, links linkInbox) *DesktopService {
+	return &DesktopService{c: c, links: links}
+}
+
+// TakeLink devuelve el enlace dconnector:// pendiente (vacío si no hay) y lo olvida. La interfaz lo muestra
+// para que la persona lo acepte: aquí no se crea nada.
+func (s *DesktopService) TakeLink() string { return s.links.Take() }
 
 // ConnectionInfo devuelve la dirección y el token del servidor. En modo local espera a que el servidor esté
 // listo; si no lo está o no se puede entrar, devuelve un error en español listo para mostrar. La interfaz

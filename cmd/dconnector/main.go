@@ -21,6 +21,7 @@ import (
 	"dconnector/frontend"
 	"dconnector/internal/adapter/desktop/bridge"
 	"dconnector/internal/adapter/desktop/connection"
+	"dconnector/internal/adapter/desktop/deeplink"
 	"dconnector/internal/adapter/desktop/localserver"
 	"dconnector/internal/adapter/desktop/secret"
 	"dconnector/internal/adapter/desktop/updater"
@@ -35,6 +36,10 @@ import (
 // evtConnection avisa a la interfaz de que cambió el estado del servidor (arranque, caída, reintento) o el
 // modo de conexión: debe volver a pedir DesktopService.ConnectionInfo.
 const evtConnection = "desktop:connection"
+
+// evtLink avisa a la interfaz de que llegó un enlace dconnector://: lo pide con DesktopService.TakeLink (el
+// evento no lo lleva, porque puede contener el token).
+const evtLink = "desktop:link"
 
 func main() {
 	// Modo ayudante de la actualización: dConnector.exe copiado a una carpeta temporal que instala la versión nueva.
@@ -129,6 +134,13 @@ func run(startMinimized bool, serverExe string) error {
 	}
 	exe, _ := os.Executable()
 
+	// Enlaces dconnector://: el de este arranque y los que traigan las siguientes aperturas.
+	links := &deeplink.Inbox{}
+	links.Put(deeplink.Find(os.Args[1:]))
+	if err := deeplink.Register(exe); err != nil {
+		slog.Warn("enlaces dconnector://", "error", err)
+	}
+
 	var (
 		app        *application.App
 		mainWindow *application.WebviewWindow
@@ -217,7 +229,7 @@ func run(startMinimized bool, serverExe string) error {
 	upd.Cleanup()
 
 	services := []application.Service{
-		application.NewService(uiwails.NewDesktopService(mgr)),
+		application.NewService(uiwails.NewDesktopService(mgr, links)),
 		application.NewService(uiwails.NewNotificationsService(winNotifier, br, mgr)),
 		application.NewService(&uiwails.SettingsService{}),
 		application.NewService(uiwails.NewFilesService(mgr)),
@@ -242,7 +254,10 @@ func run(startMinimized bool, serverExe string) error {
 		},
 		SingleInstance: &application.SingleInstanceOptions{
 			UniqueID: "com.darkmelon.dconnector",
-			OnSecondInstanceLaunch: func(application.SecondInstanceData) {
+			OnSecondInstanceLaunch: func(second application.SecondInstanceData) {
+				if links.Put(deeplink.Find(second.Args)) && app != nil {
+					app.Event.Emit(evtLink, map[string]any{})
+				}
 				if desktop != nil {
 					desktop.ShowWindow()
 				}

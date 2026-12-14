@@ -9,6 +9,7 @@ import { DestinationCardsSkeleton } from "@/pages/skeletons/zones";
 import DestinationCard from "@/components/destinations/DestinationCard";
 import DestinationForm from "@/components/destinations/DestinationForm";
 import { indexListNames } from "@/components/destinations/destinationModel";
+import { DESTINATIONS_CHANGED_EVENT } from "@/components/destinations/LinkInvite";
 import { useDestinationStates } from "@/components/destinations/useDestinationStates";
 import { useUI } from "@/store/ui";
 
@@ -38,6 +39,9 @@ export default function DestinationsPage() {
 
   useEffect(() => {
     void load();
+    const reload = () => void load();
+    window.addEventListener(DESTINATIONS_CHANGED_EVENT, reload);
+    return () => window.removeEventListener(DESTINATIONS_CHANGED_EVENT, reload);
   }, [load]);
 
   const loadLists = useCallback(() => {

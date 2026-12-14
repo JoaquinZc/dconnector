@@ -56,6 +56,14 @@
                   Target="[#dConnectorExe]" WorkingDirectory="INSTALLFOLDER" Icon="AppIcon" />
         <Shortcut Id="DesktopShortcut" Directory="DesktopFolder" Name="dConnector"
                   Target="[#dConnectorExe]" WorkingDirectory="INSTALLFOLDER" Icon="AppIcon" />
+        <!-- Enlaces dconnector:// (docs/15-CONECTAR-POR-ENLACE.md). El «- -» evita que un enlace cuele opciones: corta la
+             lectura de banderas. La aplicación escribe lo mismo al arrancar (versión portable). -->
+        <RegistryKey Root="HKCU" Key="Software\Classes\dconnector">
+          <RegistryValue Type="string" Value="URL:dConnector" />
+          <RegistryValue Name="URL Protocol" Type="string" Value="" />
+          <RegistryValue Key="DefaultIcon" Type="string" Value="&quot;[#dConnectorExe]&quot;,0" />
+          <RegistryValue Key="shell\open\command" Type="string" Value="&quot;[#dConnectorExe]&quot; -- &quot;%1&quot;" />
+        </RegistryKey>
         <RemoveFolder Id="RemoveInstallFolder" Directory="INSTALLFOLDER" On="uninstall" />
         <RemoveFolder Id="RemoveUserProgramsFolder" Directory="UserProgramsFolder" On="uninstall" />
       </Component>

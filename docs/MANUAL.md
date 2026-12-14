@@ -619,6 +619,10 @@ Reglas de seguridad que dConnector aplica:
 
 **Recomendación:** activa «Permitir comandos» **solo** en servidores que controles tú, con `wss://` (conexión cifrada) y un token largo, y desactívalo cuando no lo necesites.
 
+### Conectar con un enlace
+
+Si el panel de tu servidor ofrece «Conectar», al pulsarlo se abre dConnector con el destino ya preparado: comprueba el dominio y pulsa **Aceptar**. **Cambiar** despliega el detalle (cuentas, canales, contactos, eventos y opciones) antes de aceptar. Si no reconoces el dominio, pulsa **Cancelar**. Formato del enlace: [`15-CONECTAR-POR-ENLACE.md`](15-CONECTAR-POR-ENLACE.md).
+
 ### 11.4 Probar un destino
 
 1. **Guarda** el destino y pulsa **«Probar conexión»** (si el formulario es nuevo o tiene cambios, lo guarda primero y luego prueba). dConnector se conecta, envía su saludo y cierra.

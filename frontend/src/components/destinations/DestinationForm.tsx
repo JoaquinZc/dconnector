@@ -9,6 +9,8 @@ import { clearDraft, loadDraft, saveDraft } from "@/lib/draft";
 import { useAccounts } from "@/store/accounts";
 import { useUI } from "@/store/ui";
 import ChipSelect from "./ChipSelect";
+import InviteSummary from "./InviteSummary";
+import type { Invite } from "./linkModel";
 import {
   ALL_EVENT_NAMES,
   PROTOCOL_EVENTS,
@@ -33,6 +35,8 @@ interface Props {
   onClose: () => void;
   /** Tras guardar (también al probar la conexión de un destino nuevo). */
   onSaved: (d: Destination) => void;
+  /** Conexión pedida por un enlace dconnector://: un resumen con «Aceptar»; el detalle sale con «Cambiar». */
+  invite?: Invite;
 }
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
@@ -44,7 +48,7 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
   );
 }
 
-export default function DestinationForm({ destination, onClose, onSaved }: Props) {
+export default function DestinationForm({ destination, onClose, onSaved, invite }: Props) {
   const toast = useUI((s) => s.toast);
   const views = useAccounts((s) => s.views);
   const order = useAccounts((s) => s.order);
@@ -54,7 +58,11 @@ export default function DestinationForm({ destination, onClose, onSaved }: Props
   const draftKey = useRef(destination?.id || "new");
   // Lo guardado, para no dejar borrador cuando el formulario no difiere de él.
   const baseline = useRef(JSON.stringify(draftOfDest(destination ? toForm(destination) : emptyDestForm())));
+  // Con un enlace se empieza por el resumen; el formulario completo sale con «Cambiar».
+  const [detail, setDetail] = useState(false);
+  const summary = !!invite && !detail;
   const [form, setForm] = useState<DestForm>(() => {
+    if (invite) return invite.form;
     if (destination) {
       const f = toForm(destination);
       const d = loadDraft<DestDraft>("destinations", destination.id);
@@ -98,8 +106,9 @@ export default function DestinationForm({ destination, onClose, onSaved }: Props
     setErrors({});
   };
 
-  // Borrador (sin el token).
+  // Borrador (sin el token). Lo que llega por un enlace no deja borrador.
   useEffect(() => {
+    if (invite) return;
     if (first.current) {
       first.current = false;
       return;
@@ -138,6 +147,7 @@ export default function DestinationForm({ destination, onClose, onSaved }: Props
   const validate = (): boolean => {
     const e = validateDestForm(form);
     setErrors(e);
+    if (hasErrors(e)) setDetail(true); // con un enlace, el error tiene que verse
     return !hasErrors(e);
   };
 
@@ -148,8 +158,10 @@ export default function DestinationForm({ destination, onClose, onSaved }: Props
       setSaved(out);
       // Con el token que generó el servicio (campo vacío al crear).
       setForm((f) => ({ ...f, token: out.token }));
-      clearDraft("destinations", draftKey.current);
-      clearDraft("destinations", out.id);
+      if (!invite) {
+        clearDraft("destinations", draftKey.current);
+        clearDraft("destinations", out.id);
+      }
       draftKey.current = out.id;
       baseline.current = JSON.stringify(draftOfDest(form));
       onSaved(out);
@@ -190,30 +202,40 @@ export default function DestinationForm({ destination, onClose, onSaved }: Props
     <Modal
       open
       onClose={onClose}
-      size="lg"
-      title={destination ? "Editar destino" : "Nuevo destino"}
+      size={summary ? "md" : "lg"}
+      title={invite ? (invite.existing ? "Actualizar destino" : "Conectar destino") : destination ? "Editar destino" : "Nuevo destino"}
+      closeOnBackdrop={!invite}
       footer={
         <>
-          <span className="mr-auto">
-            <ProtocolLink />
-          </span>
-          <button className="btn" onClick={() => void test()} disabled={busy !== null}>
-            {busy === "test" ? <Loader2 size={15} className="animate-spin" /> : <PlugZap size={15} />}
-            Probar conexión
-          </button>
+          {invite ? (
+            <button type="button" className="mr-auto text-sm font-medium text-accent hover:underline" onClick={() => setDetail((v) => !v)}>
+              {detail ? "Ver resumen" : "Cambiar"}
+            </button>
+          ) : (
+            <>
+              <span className="mr-auto">
+                <ProtocolLink />
+              </span>
+              <button className="btn" onClick={() => void test()} disabled={busy !== null}>
+                {busy === "test" ? <Loader2 size={15} className="animate-spin" /> : <PlugZap size={15} />}
+                Probar conexión
+              </button>
+            </>
+          )}
           <button className="btn" onClick={onClose} disabled={busy !== null}>
             Cancelar
           </button>
           <button className="btn btn-primary" onClick={() => void save()} disabled={busy !== null}>
             {busy === "save" && <Loader2 size={15} className="animate-spin" />}
-            Guardar
+            {invite ? "Aceptar" : "Guardar"}
           </button>
         </>
       }
     >
-      <div className="flex flex-col gap-5">
+      {invite && <InviteSummary invite={invite} form={form} accounts={accountOptions} listNames={listNames} brief={summary} />}
+      <div className={summary ? "hidden" : "flex flex-col gap-5"}>
         <div className="grid grid-cols-2 gap-4">
-          <div>
+          <div className={invite ? "col-span-2" : undefined}>
             <label className="label" htmlFor="dest-name">
               Nombre
             </label>
@@ -227,7 +249,7 @@ export default function DestinationForm({ destination, onClose, onSaved }: Props
             />
             {errors.name && <p className="mt-1 text-xs text-danger">{errors.name}</p>}
           </div>
-          <div>
+          <div className={invite ? "hidden" : undefined}>
             <label className="label" htmlFor="dest-token">
               Token
             </label>
@@ -252,7 +274,7 @@ export default function DestinationForm({ destination, onClose, onSaved }: Props
               </button>
             </div>
           </div>
-          <div className="col-span-2">
+          <div className={invite ? "hidden" : "col-span-2"}>
             <label className="label" htmlFor="dest-url">
               Dirección
             </label>

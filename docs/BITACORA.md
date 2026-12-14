@@ -462,3 +462,9 @@ CSP y TLS autofirmado en WebView2; servicio de Windows real; Docker (el demonio 
   eliminados, `%APPDATA%\dConnector` intacta: 36 archivos, 238,9 MB). Los MSI de la Release 0.3.0 tienen este defecto; la 0.3.1 lo corrige.
 - **Parpadeo al abrir una pestaña por primera vez:** precarga inmediata del código de las 9 páginas, páginas visitadas en memoria (Programados y Ajustes se desmontan por tener temporizador propio; Chats sabe cuándo está oculta
   para no marcar leído ni suprimir avisos), y esqueletos a la medida de cada página (`frontend/src/pages/skeletons/`), usados como fallback de carga y como estado de primera carga dentro de cada página.
+
+### 0.4.0 · Conectar un destino por enlace (14-12-2026)
+
+- `dconnector://conectar?…` (docs/15-CONECTAR-POR-ENLACE.md): paquete `desktop/deeplink` (registro en HKCU y bandeja de un enlace), `DesktopService.TakeLink`, evento `desktop:link`; el MSI registra el mismo esquema.
+- La interfaz lee y valida el enlace (`linkModel.ts`) y reutiliza el formulario de destino en modo resumen: «Aceptar» o «Cambiar».
+- El servidor y el protocolo no cambian.

@@ -30,6 +30,8 @@ export interface DesktopApi {
   setKeepRunningInBackground(on: boolean): Promise<void>;
   /** Fija la huella TLS del servidor remoto (confianza al primer uso). */
   tlsTrust(fingerprint: string): Promise<void>;
+  /** Enlace dconnector:// pendiente (vacío si no hay); tomarlo lo olvida. */
+  takeLink(): Promise<string>;
 }
 
 /** ¿Corre dentro de una ventana de Wails (WebView2/WKWebView)? */
@@ -132,6 +134,9 @@ export const browserDesktop: DesktopApi = {
   async tlsTrust() {
     /* el navegador gestiona sus propios certificados */
   },
+  async takeLink() {
+    return "";
+  },
 };
 
 /** Implementación sobre `DesktopService` (la escribe el agente E en el paquete Go `ui/wails`). */
@@ -142,6 +147,7 @@ export const wailsDesktop: DesktopApi = {
   keepRunningInBackground: () => callWails<boolean>("Desktop", "KeepRunningInBackground"),
   setKeepRunningInBackground: (on) => callWails<void>("Desktop", "SetKeepRunningInBackground", [on]),
   tlsTrust: (fp) => callWails<void>("Desktop", "TrustTLS", [fp]),
+  takeLink: () => callWails<string>("Desktop", "TakeLink"),
 };
 
 /** Elige en cada llamada: Wails si hay ventana de escritorio, si no el navegador. */
@@ -152,4 +158,5 @@ export const desktop: DesktopApi = {
   keepRunningInBackground: () => (hasWails() ? wailsDesktop : browserDesktop).keepRunningInBackground(),
   setKeepRunningInBackground: (on) => (hasWails() ? wailsDesktop : browserDesktop).setKeepRunningInBackground(on),
   tlsTrust: (fp) => (hasWails() ? wailsDesktop : browserDesktop).tlsTrust(fp),
+  takeLink: () => (hasWails() ? wailsDesktop : browserDesktop).takeLink(),
 };

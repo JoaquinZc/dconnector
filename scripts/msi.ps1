@@ -153,7 +153,8 @@ $sz = @{}
 foreach ($f in $files) { $sz[(($f[0] -split '\|')[-1])] = [long]$f[1] }
 Assert-True ($sz['dConnector.exe'] -eq (Get-Item $exePath).Length -and $sz['dConnector-server.exe'] -eq (Get-Item $serverPath).Length) 'tamaños de los dos ejecutables = los de bin\ (los PE de arriba son los que contiene)'
 $regs = Get-MsiRows $db 'SELECT `Root`, `Key` FROM `Registry`' 2
-Assert-True (@($regs | Where-Object { $_[0] -ne '1' -or $_[1] -notmatch '^Software\\Darkmelon\\dConnector$' }).Count -eq 0) 'el registro solo escribe HKCU\Software\Darkmelon\dConnector'
+Assert-True (@($regs | Where-Object { $_[0] -ne '1' -or $_[1] -notmatch '^Software\\(Darkmelon\\dConnector|Classes\\dconnector(\\.+)?)$' }).Count -eq 0) 'el registro solo escribe HKCU: Software\Darkmelon\dConnector y el esquema dconnector://'
+Assert-True (@($regs | Where-Object { $_[1] -eq 'Software\Classes\dconnector\shell\open\command' }).Count -eq 1) 'el MSI registra los enlaces dconnector://'
 $rf = Get-MsiRows $db 'SELECT `DirProperty`, `InstallMode` FROM `RemoveFile`' 2
 Assert-True (@($rf | Where-Object { $_[0] -notin @('INSTALLFOLDER', 'UserProgramsFolder') }).Count -eq 0) 'RemoveFile/RemoveFolder solo actúa sobre INSTALLFOLDER y su carpeta Programs (solo si queda vacía)'
 $dlg = Get-MsiRows $db 'SELECT `Title` FROM `Dialog` WHERE `Dialog`=''WelcomeEulaDlg''' 1

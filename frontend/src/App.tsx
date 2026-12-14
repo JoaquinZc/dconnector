@@ -5,6 +5,7 @@ import { ConnectingScreen, ConnectionBanner, LoginScreen, OfflineScreen } from "
 import ErrorBoundary from "@/components/common/ErrorBoundary";
 import NotifyNotice from "@/components/common/NotifyNotice";
 import UpdateNotice from "@/components/common/UpdateNotice";
+import LinkInvite from "@/components/destinations/LinkInvite";
 import Shell from "@/components/layout/Shell";
 import { PageView, preloadPages } from "@/pages/registry";
 import { startApp } from "@/store/app";
@@ -74,6 +75,7 @@ export default function App() {
       </Shell>
       <NotifyNotice />
       <UpdateNotice />
+      <LinkInvite />
       <ConnectionBanner />
       {needLogin && <LoginScreen overlay />}
     </>

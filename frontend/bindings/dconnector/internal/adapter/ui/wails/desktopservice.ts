@@ -47,6 +47,14 @@ export function SetKeepRunningInBackground(v: boolean): $CancellablePromise<void
 }
 
 /**
+ * TakeLink devuelve el enlace dconnector:// pendiente (vacío si no hay) y lo olvida. La interfaz lo muestra
+ * para que la persona lo acepte: aquí no se crea nada.
+ */
+export function TakeLink(): $CancellablePromise<string> {
+    return $Call.ByID(1909515322);
+}
+
+/**
  * TrustTLS fija la huella del certificado que presentó el servidor remoto (confianza al primer uso). La huella
  * debe ser la mostrada por el último intento de conexión; si el certificado cambia más adelante, la conexión
  * falla con un error claro hasta que se confirme la huella nueva.
