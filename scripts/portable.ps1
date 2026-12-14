@@ -78,7 +78,8 @@ try {
 Assert-True (@($roots).Count -eq 1 -and $roots[0] -eq $name) "el zip tiene una sola carpeta raíz '$name'"
 Assert-True ($bad.Count -eq 0) 'las rutas del zip usan «/»'
 
-Expand-Archive -Path $zip -DestinationPath $test -Force
+# .NET y no Expand-Archive: lanzado desde pwsh 7, PowerShell 5.1 carga el módulo de archivos equivocado y falla.
+[System.IO.Compression.ZipFile]::ExtractToDirectory($zip, $test)
 $pdir = Join-Path $test $name
 $got = @(Get-ChildItem $pdir -File | ForEach-Object Name | Sort-Object)
 Assert-True (($got -join '|') -eq ($expected -join '|')) "el zip contiene: $($got -join ', ')"
